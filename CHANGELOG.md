@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1
+
+- `Resampler` is `Send` and `Sync`, so a stream's resampler can move to another thread
+
 ## v0.3.0
 
 - Add IIR for faster resampling
