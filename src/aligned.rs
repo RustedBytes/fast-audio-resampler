@@ -39,6 +39,14 @@ impl<T: Copy + Default, const ALIGN: usize> AlignedVec<T, ALIGN> {
     }
 }
 
+// SAFETY: `AlignedVec` owns its allocation exclusively, like `Vec<T>`: the
+// pointer is never shared or aliased outside `&self` / `&mut self`, so
+// moving it to another thread moves the only owner, and `&AlignedVec`
+// gives out only `&[T]`.
+unsafe impl<T: Copy + Default + Send, const ALIGN: usize> Send for AlignedVec<T, ALIGN> {}
+// SAFETY: see `Send`; shared access only reads through `&[T]`.
+unsafe impl<T: Copy + Default + Sync, const ALIGN: usize> Sync for AlignedVec<T, ALIGN> {}
+
 impl<T: Copy + Default, const ALIGN: usize> Clone for AlignedVec<T, ALIGN> {
     fn clone(&self) -> Self {
         Self::from_slice(self)
